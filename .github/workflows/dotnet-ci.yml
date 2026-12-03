@@ -29,3 +29,9 @@ jobs:
 
       - name: Publish application
         run: dotnet publish src/DotNetIISDemo/DotNetIISDemo.csproj --configuration Release --output ./publish
+
+      - name: Upload published application
+        uses: actions/upload-artifact@v4
+        with:
+          name: DotNetIISDemo
+          path: ./publish
