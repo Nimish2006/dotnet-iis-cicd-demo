@@ -25,7 +25,7 @@ jobs:
         run: dotnet restore
 
       - name: Build application
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build --configuration Release --no-restore
 
       - name: Publish application
-        run: dotnet publish src/DotNetIISDemo/DotNetIISDemo.csproj --no-build --configuration Release --output ./publish
+        run: dotnet publish src/DotNetIISDemo/DotNetIISDemo.csproj --configuration Release --output ./publish
