@@ -77,3 +77,9 @@ jobs:
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
             "powershell -Command \"Start-Website -Name 'DotNetIISDemo'\""
 
+      - name: Verify deployed application
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
+            "powershell -Command \"Invoke-WebRequest 'http://localhost:8080/' -UseBasicParsing\""
+
