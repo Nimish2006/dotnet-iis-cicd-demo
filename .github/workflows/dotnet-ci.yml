@@ -1,3 +1,4 @@
+```yaml
 name: .NET CI/CD - IIS
 
 on:
@@ -69,12 +70,11 @@ jobs:
       - name: Copy application to Windows server
         run: |
           scp -i ~/.ssh/id_ed25519 -r ./publish/* \
-            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}:/C:/inetpub/DotNetIISDemo/"
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}:C:/inetpub/DotNetIISDemo/"
 
       - name: Start IIS website
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
             "powershell -Command \"Start-Website -Name 'DotNetIISDemo'\""
-
-      
+```
