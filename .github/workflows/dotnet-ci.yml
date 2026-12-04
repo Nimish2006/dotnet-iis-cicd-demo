@@ -60,9 +60,21 @@ jobs:
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
             "whoami"
 
+      - name: Stop IIS website
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
+            "powershell -Command \"Stop-Website -Name 'DotNetIISDemo'\""
+
       - name: Copy application to Windows server
         run: |
           scp -i ~/.ssh/id_ed25519 -r ./publish/* \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}:/C:/inetpub/DotNetIISDemo/"
+
+      - name: Start IIS website
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
+            "powershell -Command \"Start-Website -Name 'DotNetIISDemo'\""
 
       
