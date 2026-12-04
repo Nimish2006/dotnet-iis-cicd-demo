@@ -1,4 +1,4 @@
-name: .NET CI
+name: .NET CI/CD - IIS
 
 on:
   push:
@@ -35,3 +35,34 @@ jobs:
         with:
           name: DotNetIISDemo
           path: ./publish
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download published artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: DotNetIISDemo
+          path: ./publish
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.WINDOWS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.WINDOWS_SERVER_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Test SSH connection
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
+            "whoami"
+
+      - name: Copy application to Windows server
+        run: |
+          scp -i ~/.ssh/id_ed25519 -r ./publish/* \
+            "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}:/C:/inetpub/DotNetIISDemo/"
+
+      
