@@ -60,26 +60,25 @@ jobs:
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
             "whoami"
 
-      - name: Stop IIS website
+      - name: Stop IIS application
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
-            "powershell -Command \"Stop-Website -Name 'DotNetIISDemo'\""
+            "powershell -Command \"Stop-Website -Name 'DotNetIISDemo'; Stop-WebAppPool -Name 'DotNetIISDemo'\""
 
       - name: Copy application to Windows server
         run: |
           scp -i ~/.ssh/id_ed25519 -r ./publish/* \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}:C:/inetpub/DotNetIISDemo/"
 
-      - name: Start IIS website
+      - name: Start IIS application
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
-            "powershell -Command \"Start-Website -Name 'DotNetIISDemo'\""
+            "powershell -Command \"Start-WebAppPool -Name 'DotNetIISDemo'; Start-Website -Name 'DotNetIISDemo'\""
 
       - name: Verify deployed application
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             "${{ secrets.WINDOWS_SERVER_USER }}@${{ secrets.WINDOWS_SERVER_HOST }}" \
             "powershell -Command \"Invoke-WebRequest 'http://localhost:8080/' -UseBasicParsing\""
-
